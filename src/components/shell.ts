@@ -38,7 +38,19 @@ function initialLayers() {
   }
 }
 
+const PLAN_KEY = 'stage-builder:plan';
+function initialPlan() {
+  try {
+    return localStorage.getItem(PLAN_KEY) === 'on';
+  } catch {
+    return false;
+  }
+}
+
 interface Shell {
+  /** Plan first: a top-down plan fills the stage area and the 3D view sits small in the corner. */
+  plan: boolean;
+  setPlan: (on: boolean) => void;
   /** Focus mode off: panels shown. */
   panels: boolean;
   togglePanels: () => void;
@@ -65,6 +77,15 @@ interface Shell {
 
 /** Focus layout: the panels float over the full-screen stage and can be tucked away. */
 export const useShell = create<Shell>((set) => ({
+  plan: initialPlan(),
+  setPlan: (plan) => {
+    try {
+      localStorage.setItem(PLAN_KEY, plan ? 'on' : 'off');
+    } catch {
+      /* not remembered */
+    }
+    set({ plan });
+  },
   panels: initialPanels(),
   togglePanels: () =>
     set((s) => {

@@ -1,4 +1,5 @@
 import { TopBar } from './components/TopBar';
+import { StagePlan, MiniViewBar } from './components/plan/StagePlan';
 import { Dock } from './components/Dock';
 import { QuickBar } from './components/QuickBar';
 import { CameraBar } from './components/CameraBar';
@@ -65,11 +66,17 @@ export default function App() {
       window.setTimeout(() => void recordWithPicture(), 2500);
     });
   }, []);
-  const show = venue ? layout : '3d';
+  const planFirst = useShell((s) => s.plan) && !venue;
+  const show = venue ? layout : planFirst ? 'stageplan' : '3d';
   return (
     <div className={`app app--${mode} ${panels ? '' : 'is-clean'} ${dock ? 'has-dock' : ''} ${layers ? 'has-layers' : ''}`}>
       <main className={`viewport viewport--${show}`}>
-        {show !== '3d' && (
+        {planFirst && (
+          <div className="viewport__plan">
+            <StagePlan />
+          </div>
+        )}
+        {venue && show !== '3d' && (
           <div className="viewport__plan">
             <PlanView />
             <VenueViewBar />
@@ -77,6 +84,7 @@ export default function App() {
         )}
         <div className="viewport__3d">
           <Viewport />
+          {planFirst && <MiniViewBar />}
         </div>
         {venue && show === '3d' && <VenueViewBar />}
       </main>

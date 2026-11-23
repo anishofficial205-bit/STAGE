@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { planBridge } from './plan/bridge';
 import * as THREE from 'three';
 import { useProjectStore } from '../store/useProjectStore';
 import { viewportBridge } from '../objects/ui';
@@ -64,6 +65,14 @@ function useAnchor(p: Pick | null) {
       box.makeEmpty();
       for (const o of objs) if (o.parent) box.union(part.setFromObject(o));
       if (box.isEmpty()) return setAt(null);
+      // Plan first: anchor above the piece on the plan instead of in the small 3D view.
+      const onPlan = planBridge.toScreen;
+      if (onPlan) {
+        const q = onPlan((box.min.x + box.max.x) / 2, box.min.z);
+        const x = Math.round(q.x);
+        const y = Math.round(q.y);
+        return setAt((cur) => (cur && cur.x === x && cur.y === y ? cur : { x, y }));
+      }
       v.set((box.min.x + box.max.x) / 2, box.max.y, (box.min.z + box.max.z) / 2).project(three.camera);
       if (v.z > 1) return setAt(null);
       const r = three.gl.domElement.getBoundingClientRect();

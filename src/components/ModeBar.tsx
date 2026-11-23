@@ -41,6 +41,27 @@ function FullView() {
   );
 }
 
+/** Plan first: place everything on a top-down plan, with the 3D view small in the corner. */
+function PlanFirst() {
+  const on = useShell((s) => s.plan);
+  const venue = useProjectStore((s) => s.mode === 'venue');
+  if (venue) return null;
+  return (
+    <button
+      className={`modes__btn modes__full ${on ? 'is-active' : ''}`}
+      aria-pressed={on}
+      onClick={() => useShell.getState().setPlan(!on)}
+      title={on ? 'Plan is on: place things from above. Click for the big 3D view (P)' : 'Place things on a flat plan, with the 3D view in the corner (P)'}
+    >
+      <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+        <path d="M3 9h18M9 21V9" />
+      </svg>
+      Plan
+    </button>
+  );
+}
+
 /** The mode switcher at the top centre: Set, Lights, Performers (keys 1–3), then Backstage (4), and the light/dark switch. Also holds the mode keys and F for Focus mode. */
 export function ModeBar() {
   const mode = useProjectStore((s) => s.mode);
@@ -65,6 +86,13 @@ export function ModeBar() {
       if (e.key.toLowerCase() === 'f') {
         e.preventDefault();
         useShell.getState().togglePanels();
+        return;
+      }
+      // P: Plan first on/off.
+      if (e.key.toLowerCase() === 'p' && useProjectStore.getState().mode !== 'venue') {
+        e.preventDefault();
+        const sh = useShell.getState();
+        sh.setPlan(!sh.plan);
         return;
       }
       // V: Full view on/off.
@@ -102,6 +130,7 @@ export function ModeBar() {
         </span>
       ))}
       <span className="modes__sep" aria-hidden />
+      <PlanFirst />
       <FullView />
       <ThemeToggle className="modes__theme" />
     </nav>

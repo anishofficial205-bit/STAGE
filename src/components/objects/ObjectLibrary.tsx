@@ -7,7 +7,6 @@ import { CURTAINS } from '../../objects/curtains/mainCurtain';
 import { Plain } from '../../glossary/Plain';
 import { lookup } from '../../glossary/terms';
 import { mostUsed, usePlacing, useUsage } from '../../objects/placing';
-import { Collapsible } from '../Collapsible';
 import { Modal } from '../Modal';
 import { useProjectStore } from '../../store/useProjectStore';
 import { STARTER_SETS } from '../../starters';
@@ -90,15 +89,34 @@ function ReadyMadeSets() {
   );
 }
 
-/** Find pieces by search, the most-used row, then every category (collapsed). */
+/** Short names for the side rail; the full name shows on hover and above the grid. */
+const SHORT: Record<string, string> = { 'Walls & flats': 'Walls', 'Steps & ramps': 'Steps', Architecture: 'Building', 'Rigging & Screens': 'Rigging', [CURTAINS]: 'Curtains' };
+const MOST = 'Most used';
+const STAR = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden>
+    <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />
+  </svg>
+);
+/** The category open in the rail, kept while the panel is closed and reopened. */
+let lastCat = MOST;
+
+/** Search across everything; otherwise a rail of categories down the side and the chosen one's pieces beside it. */
 export function ObjectLibrary() {
   const [q, setQ] = useState('');
+  const [cat, setCatState] = useState(lastCat);
+  const setCat = (c: string) => {
+    lastCat = c;
+    setCatState(c);
+  };
   const counts = useUsage((s) => s.counts);
   const query = q.trim().toLowerCase();
   const found = useMemo(() => (query ? objectTypes.filter((t) => t.library !== false && query.split(/\s+/).every((w) => searchText(t).includes(w.length > 3 ? w.replace(/(es|s)$/, '') : w))) : []), [query]);
   const top = mostUsed(counts)
     .map((id) => objectTypes.find((t) => t.id === id))
     .filter((t): t is SetObjectType => !!t);
+  const cats = objectCategories();
+  const current = cat === MOST || cats.includes(cat) ? cat : MOST;
+  const pieces = current === MOST ? top : objectTypes.filter((t) => t.category === current && t.library !== false);
   return (
     <div className="library" data-tour="library">
       <MyProps lead={<ReadyMadeSets />} />
@@ -119,26 +137,28 @@ export function ObjectLibrary() {
           <p className="hint">Nothing called “{q}”. Try another word.</p>
         )
       ) : (
-        <>
-          <h3 className="group__title">Most used</h3>
-          <div className="library__grid">
-            {top.map((t) => (
-              <Tile key={t.id} t={t} />
-            ))}
+        <div className="lib-rail">
+          <nav className="lib-rail__cats" aria-label="Kinds of pieces">
+            {[MOST, ...cats].map((c) => {
+              const first = c === MOST ? null : objectTypes.find((t) => t.category === c && t.library !== false);
+              return (
+                <button key={c} type="button" className={`lib-rail__cat ${c === current ? 'is-on' : ''}`} onClick={() => setCat(c)} title={c} aria-pressed={c === current}>
+                  <span className="lib-rail__icon">{c === MOST ? STAR : first?.icon}</span>
+                  <span className="lib-rail__name">{c === MOST ? 'Most used' : SHORT[c] ?? c}</span>
+                </button>
+              );
+            })}
+          </nav>
+          <div className="lib-rail__body">
+            <h3 className="lib-rail__title">{current}</h3>
+            {CATEGORY_TOOLS[current] && <CategoryTools cat={current} />}
+            <div className="library__grid">
+              {pieces.map((t) => (
+                <Tile key={t.id} t={t} />
+              ))}
+            </div>
           </div>
-          {objectCategories().map((cat) => (
-            <Collapsible key={cat} id={`lib:${cat}`} title={cat} defaultOpen={false}>
-              {CATEGORY_TOOLS[cat] && <CategoryTools cat={cat} />}
-              <div className="library__grid">
-                {objectTypes
-                  .filter((t) => t.category === cat)
-                  .map((t) => (
-                    <Tile key={t.id} t={t} />
-                  ))}
-              </div>
-            </Collapsible>
-          ))}
-        </>
+        </div>
       )}
     </div>
   );

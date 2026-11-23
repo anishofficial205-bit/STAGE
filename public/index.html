@@ -88,7 +88,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .handoff{display:flex;flex-wrap:wrap;gap:2px 20px;font:500 var(--lead)/1.4 var(--body);color:rgba(243,245,243,.45)}
 .handoff span{transition:color .3s}.handoff span.on{color:var(--hi)}
 
-.plans{--pb:clamp(200px,28vh,280px);position:absolute;left:var(--g);top:78px;width:calc(100% - 2*var(--g));height:calc(100% - 78px - var(--pb));opacity:0;pointer-events:none;overflow:visible}
+.plans{--pb:clamp(48px,7vh,90px);position:absolute;left:var(--g);top:78px;width:calc(100% - 2*var(--g));height:calc(100% - 78px - var(--pb));opacity:0;pointer-events:none;overflow:visible}
 .plans path,.plans circle,.plans ellipse,.plans rect{fill:none;stroke:rgba(243,245,243,.34);stroke-width:var(--sw,1.5);stroke-dasharray:1;stroke-dashoffset:1}
 .plans .main{stroke:rgba(243,245,243,.8)}.plans .heavy{stroke:#f3f5f3;stroke-width:calc(var(--sw,1.5)*1.9)}
 .plans .teal{stroke:var(--hi)}.plans .fine{stroke:rgba(127,230,219,.42)}.plans .ana{stroke:#ff8a6b;stroke-width:calc(var(--sw,1.5)*1.7)}.plans .ben{stroke:var(--hi);stroke-width:calc(var(--sw,1.5)*1.7)}
@@ -129,15 +129,22 @@ summary{list-style:none;cursor:pointer;display:flex;justify-content:space-betwee
 summary::-webkit-details-marker{display:none}summary:hover{color:var(--hi)}
 summary::after{content:"+";font:400 26px/1 var(--body);color:var(--hi)}details[open] summary::after{content:"−"}
 details p{padding:0 44px 24px 2px;color:rgba(243,245,243,.78);font-size:var(--lead)}
-/* the footer: revealed as the page lifts off it; the curtain closes, seen from the back of the house */
-.cc-track{position:relative;z-index:1;margin-top:-100vh;margin-top:-100svh;height:380vh;background:#050607}
-.cc{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#050607 url(/landing/curtain.jpg) center/cover}
-.cc canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
-.cc-text{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;text-align:center;gap:clamp(14px,2.4vh,24px);padding-inline:var(--g);padding-bottom:27vh;will-change:transform,opacity}
-.cc-text h2{font-size:clamp(46px,5.7vw,104px);text-shadow:0 4px 50px rgba(0,16,15,.6)}
-.cc-text p{font-size:var(--lead);text-shadow:0 1px 18px rgba(0,16,15,.8)}
-.cc footer{position:absolute;inset:auto 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding-block:18px;font-size:15px;color:rgba(243,245,243,.8);background:linear-gradient(transparent,rgba(5,6,7,.92) 45%);padding-top:44px;will-change:opacity}
-.cc footer .gap{margin-right:auto}.ph{color:#ffb35c}.cc footer .logo{font-size:22px}.cc footer .logo span{font-size:21px}
+/* the footer: it waits under the page, which lifts off it; the name rises a little slower */
+.after{z-index:2}
+.track{z-index:1}
+.foot{position:sticky;bottom:0;z-index:0;max-height:100vh;max-height:100svh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;overflow:hidden;background:#050607;visibility:hidden}
+.foot-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:48px 64px;padding-top:clamp(90px,14vh,150px)}
+.foot-cta{display:grid;justify-items:start;gap:clamp(14px,2.4vh,22px)}
+.foot-cta h2{font-size:clamp(46px,5.7vw,104px)}
+.foot-cta p{font-size:var(--lead);color:rgba(243,245,243,.78)}
+.foot-cols{display:flex;gap:clamp(40px,6vw,96px);padding-top:10px}
+.foot-cols h3{margin:0 0 14px;font:500 15px/1.2 var(--body);color:var(--hi)}
+.foot-cols ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.foot-cols a{text-decoration:none;color:rgba(243,245,243,.78);font-size:17px;transition:color .2s}.foot-cols a:hover{color:var(--ink)}
+.foot-bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 28px;padding-block:clamp(40px,8vh,90px) 0;font-size:15px;color:rgba(243,245,243,.5)}
+.foot-bar .soc{display:flex;gap:20px}.foot-bar .soc a{color:rgba(243,245,243,.78);text-decoration:none}.foot-bar .soc a:hover{color:var(--ink)}
+.foot-name{display:block;margin:clamp(16px,3vh,32px) 0 0;padding-bottom:.06em;font:700 40vw/.8 var(--display);font-stretch:75%;letter-spacing:-.035em;color:var(--teal);white-space:nowrap;width:max-content;will-change:transform;user-select:none}
+.flat .foot{position:relative;visibility:visible}
 
 /* reduced motion or no 3D: the same story, as a plain page with real renders */
 .flat .track{height:auto}
@@ -148,11 +155,10 @@ details p{padding:0 44px 24px 2px;color:rgba(243,245,243,.78);font-size:var(--le
 .flat .hero{min-height:80vh;padding-block:110px 40px}.flat .hero h1{font-size:min(14vw,110px)}.flat .panel.hero img{background:#000}
 .flat .panel img{display:block;width:100%;border-radius:20px;margin-top:14px;aspect-ratio:16/10;object-fit:cover}
 .flat .after{margin-top:60px}
-.flat .cc-track{margin-top:0;height:auto}.flat .cc{position:relative;height:auto;min-height:100vh;display:grid}
 
 @media (max-width:720px){
 .rail{display:none}
-.js .hero h1{font-size:12.4vw}.js .panel:not(.hero) h2,.js .panel:not(.hero) h2.mid{font-size:10.4vw}.js .panel:not(.hero){top:calc(env(safe-area-inset-top,0px) + 70px)}.cc-text{padding-bottom:36vh}.js .hero{top:calc(env(safe-area-inset-top,0px) + 82px)}
+.js .hero h1{font-size:12.4vw}.js .panel:not(.hero) h2,.js .panel:not(.hero) h2.mid{font-size:10.4vw}.js .panel:not(.hero){top:calc(env(safe-area-inset-top,0px) + 70px)}.foot{position:relative;visibility:visible;min-height:0}.foot-top{flex-direction:column}.js .hero{top:calc(env(safe-area-inset-top,0px) + 82px)}
 .panel{padding-bottom:max(30px,env(safe-area-inset-bottom,0px))}
 .tag{font-size:12.5px;padding:5px 8px}
 .top3{grid-template-columns:1fr;grid-template-rows:none;height:auto}.top3 .card{aspect-ratio:16/10}.top3 .card:first-child{grid-row:auto}.rest{grid-template-columns:1fr}
@@ -292,10 +298,19 @@ details p{padding:0 44px 24px 2px;color:rgba(243,245,243,.78);font-size:var(--le
 <div class="faq-list"><details name="faq" open><summary>Is Manch free?</summary><p>Yes, free while we launch. No account, no card.</p></details><details name="faq"><summary>Do I need to know 3D or CAD?</summary><p>No. Start from a stage or a finished show, then click to add, drag to move and pull handles to resize.</p></details><details name="faq"><summary>Do I need to install anything?</summary><p>No. Manch runs in your browser. Open the link and start building.</p></details><details name="faq"><summary>Where is my work saved?</summary><p>In your browser. Download a project as a .zip any time to back it up or move it to another computer.</p></details><details name="faq"><summary>Can I bring my own designs?</summary><p>Yes. Artwork in JPG, PNG, WebP, SVG or PDF, photos as props, 3D models as .obj, light lists as CSV or MVR, and floor plans to trace.</p></details><details name="faq"><summary>Does it replace CAD?</summary><p>No. Manch is for planning and showing the show. Keep your CAD tool for rigging calculations and construction drawings.</p></details></div>
 </section>
 </div>
-<section class="cc-track" id="start"><div class="cc" id="cc">
-<div class="cc-text" id="ccText"><h2>Your stage is waiting.</h2><p>Free while we launch. No account, no install.</p><a class="btn" data-app href="#start">Start your first stage <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-<footer class="gut" id="ccFoot"><a class="logo" href="#top" aria-label="Manch, back to the top"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg>Manch <span lang="hi">मंच</span></a><span>© 2026 Manch · Made by Anish Shah</span><span class="gap"></span><span>Contact <span class="ph">[YOUR EMAIL]</span></span><span class="ph">[Instagram] · [LinkedIn]</span><span class="ph">[Privacy] · [Terms]</span></footer>
-</div></section>
+<footer class="foot" id="start">
+<div class="foot-top gut">
+<div class="foot-cta"><h2>Your stage is waiting.</h2><p>Free while we launch. No account, no install.</p><a class="btn" data-app href="#start">Start your first stage <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+<nav class="foot-cols" aria-label="Footer">
+<div><h3>Product</h3><ul><li><a href="#shows">Templates</a></li><li><a href="#faq">FAQ</a></li><li><a data-app href="#start">Open Manch</a></li></ul></div>
+<div><h3>Manch</h3><ul id="footMore"><li><a href="#top">Back to top</a></li></ul></div>
+</nav>
+</div>
+<div>
+<div class="foot-bar gut"><span>© 2026 Manch · Made by Anish Shah</span><span class="soc" id="footSoc"></span></div>
+<span class="foot-name" id="footName" aria-hidden="true">Manch</span>
+</div>
+</footer>
 </main>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
@@ -322,6 +337,39 @@ $('top3').innerHTML = SHOWS.slice(0, 3).map(cardHTML).join('');
 $('rest').innerHTML = SHOWS.slice(3).map(cardHTML).join('');
 $('more').onclick = () => { const r = $('rest'), open = r.hasAttribute('hidden'); r.toggleAttribute('hidden', !open); $('more').textContent = open ? 'Show fewer' : 'View all templates'; $('more').setAttribute('aria-expanded', open); };
 
+/* ---- Footer: fill these in and the links appear; empty ones stay hidden ---- */
+const CONTACT = { email: '', privacy: '', terms: '', instagram: '', linkedin: '', youtube: '' };
+{
+  const li = (href, text) => `<li><a href="${href}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ''}>${text}</a></li>`;
+  $('footMore').insertAdjacentHTML('afterbegin', (CONTACT.email ? li('mailto:' + CONTACT.email, 'Contact') : '') + (CONTACT.privacy ? li(CONTACT.privacy, 'Privacy') : '') + (CONTACT.terms ? li(CONTACT.terms, 'Terms') : ''));
+  $('footSoc').innerHTML = [['instagram', 'Instagram'], ['linkedin', 'LinkedIn'], ['youtube', 'YouTube']].filter(([k]) => CONTACT[k]).map(([k, n]) => `<a href="${CONTACT[k]}" target="_blank" rel="noopener">${n}</a>`).join('');
+  if (APP_URL) document.querySelectorAll('.foot [data-app]').forEach(a => { a.href = APP_URL; });
+  /* The page lifts off the footer; the big name rises slower than the page does */
+  const foot = $('start'), name = $('footName'), after = document.querySelector('.after');
+  /* the name runs from one edge of the screen to the other */
+  /* The letters themselves (not their spacing) line up with the page's side margins: M on the left, h on the right */
+  const ink = document.createElement('canvas').getContext('2d');
+  const fitName = () => {
+    const cs = getComputedStyle(name), g = parseFloat(getComputedStyle($('start').querySelector('.foot-top')).paddingLeft) || 0;
+    ink.font = `${cs.fontWeight} 100px ${cs.fontFamily}`; ink.fontStretch = 'condensed'; if ('letterSpacing' in ink) ink.letterSpacing = (-.035 * 100) + 'px';
+    const m = ink.measureText(name.textContent), w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+    const avail = name.parentElement.clientWidth - 2 * g;
+    if (!(w > 0) || avail <= 0) return;
+    const k = avail / w;
+    name.style.fontSize = 100 * k + 'px';
+    name.style.marginLeft = (g + m.actualBoundingBoxLeft * k) + 'px';
+  };
+  document.fonts?.ready.then(() => { fitName(); footScroll(); }); fitName();
+  const footScroll = () => {
+    if (getComputedStyle(foot).position !== 'sticky') { foot.style.visibility = ''; name.style.transform = ''; return; }
+    const ab = after.getBoundingClientRect().bottom, h = innerHeight;
+    foot.style.visibility = ab < h + 1 ? 'visible' : 'hidden';
+    const k = Math.min(1, Math.max(0, (h - ab) / foot.offsetHeight));
+    name.style.transform = `translate3d(0,${(1 - k) * 45}%,0)`;
+  };
+  addEventListener('scroll', footScroll, { passive: true }); addEventListener('resize', () => { fitName(); footScroll(); }); footScroll();
+}
+
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let gl = null, THREE = null, A = {};
 if (!reduced) { try {
@@ -342,7 +390,7 @@ function pageScroll() {
 if (gl) stage();
 
 function stage() {
-  const hold = $('hold'), track = $('track'), ccTrack = $('start'), cc = $('cc'), ccText = $('ccText'), ccFoot = $('ccFoot');
+  const hold = $('hold'), track = $('track'), cc = null, ccText = null, ccFoot = null;
   let ccOn = false, C = 0, lastC = -1;
   const phone = innerWidth <= 720;
   gl.setPixelRatio(Math.min(devicePixelRatio || 1, phone ? 1.2 : 1.3));
@@ -638,7 +686,9 @@ function stage() {
   label(planBlock, ae.x + .4, ae.z + .12, 'Ana', 'start', 'a'); label(planBlock, be.x, be.z + .75, 'Ben', 'middle', 'b');
   label(planBlock, 7.7, -1.3, 'SL 1', 'start', 'a'); label(planBlock, -7.7, -3.9, 'SR 3', 'end', 'b');
   label(planBlock, 0, 4.8, 'Blocking sheet · Act 1, Scene 1', 'middle', 'title');
-  const sizePlans = () => { const r = plans.getBoundingClientRect(), w = Math.min(r.width, r.height * 1.5) || 900, u = 960 / w; plans.style.setProperty('--sw', Math.min(4, 1.4 * u)); plans.style.fontSize = Math.max(15, 13.5 * u) + 'px'; };
+  /* The plans start under the hand-off words (heading and the four names), never behind them */
+  const handoffPanel = $('handoff').closest('.panel');
+  const sizePlans = () => { if (handoffPanel.offsetHeight) { const t = handoffPanel.offsetTop + handoffPanel.offsetHeight + 18; plans.style.top = t + 'px'; plans.style.height = `calc(100% - ${t}px - var(--pb))`; } const r = plans.getBoundingClientRect(), w = Math.min(r.width, r.height * 1.5) || 900, u = 960 / w; plans.style.setProperty('--sw', Math.min(4, 1.4 * u)); plans.style.fontSize = Math.max(15, 13.5 * u) + 'px'; };
   const drawOn = (L, a, b, p) => { const n = L.items.length, span = (b - a) * .5; L.items.forEach((e, i) => { const st = a + (i / n) * (b - a - span); e.style.strokeDashoffset = 1 - ss(st, st + span, p); }); const t = ss(b - .25, b, p); L.texts.forEach(e => { e.style.opacity = t; }); };
 
   /* --- UI that follows the stage --- */
@@ -874,8 +924,7 @@ function stage() {
     requestAnimationFrame(frame);
     const dt = Math.min(.1, (now - last) / 1000); last = now;
     const sy = scrollY; pageScroll();
-    const ct = ccTrack.getBoundingClientRect(), inCC = ct.top <= 10 && ct.bottom > 0;
-    C = Math.min(1, Math.max(0, (-ct.top - vh) / (ct.height - vh * 2)));
+    const inCC = false;
     if (inCC !== ccOn) { ccOn = inCC; const home = ccOn ? cc : hold; home.prepend(acc); home.prepend(gl.domElement); samples = 0; acc.style.opacity = 0; ao.enabled = false; active = now; }
     const raw = toP(Math.min(1, Math.max(0, (sy - trackTop) / scrollLen)));
     if (ccOn) { P = 38; if (Math.abs(C - lastC) > .0003 || now - touched < 80) active = now; lastC = C; }
