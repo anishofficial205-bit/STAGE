@@ -6,6 +6,7 @@ import { exportZip } from '../graphics/library';
 import { PrintCheckDialog } from './graphics/PrintCheck';
 import { ExportDialog } from './export/ExportDialog';
 import { PhotoRealDialog } from './export/PhotoRealDialog';
+import { useRich } from '../helpers/quality';
 import { ModelDialog } from './export/ModelDialog';
 import { SHORTCUTS_EVENT } from './ShortcutsSheet';
 import { useDismiss } from './useDismiss';
@@ -20,6 +21,19 @@ import { useActiveBlocking, useActiveLighting } from '../store/useProjectStore';
 import { SaveStatus } from './Autosave';
 import { SeatsSwitch } from './PropertiesPanel';
 import { PdfPreview } from './export/PdfPreview';
+
+/** Realistic look on or off (off: the plain, fast look for slower computers). */
+function LookSwitch() {
+  const real = useRich((s) => s.look === 'real');
+  return (
+    <span className="menu__row" title="Real materials, soft shadows, glow and filmic colour while you build. Turn off on a slow computer.">
+      Realistic look
+      <button className={`switch ${real ? 'is-on' : ''}`} role="switch" aria-checked={real} onClick={() => useRich.getState().setLook(real ? 'fast' : 'real')} aria-label="Realistic look">
+        <span className="switch__knob" />
+      </button>
+    </span>
+  );
+}
 
 export function TopBar() {
   const s = useProjectStore();
@@ -139,6 +153,7 @@ export function TopBar() {
                 </button>
               </span>
               <SeatsSwitch />
+              <LookSwitch />
               <span className="menu__row" title="Hide the panels to see the whole stage (F)">
                 Focus mode <kbd>F</kbd>
                 <button className={`switch ${panels ? '' : 'is-on'}`} role="switch" aria-checked={!panels} onClick={() => useShell.getState().togglePanels()} aria-label="Focus mode">

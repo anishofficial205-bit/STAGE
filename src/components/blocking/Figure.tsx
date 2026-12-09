@@ -1,12 +1,28 @@
 /** A simple low-poly performer: 1.7 m tall at scale 1, facing +z. */
 import type { Posture } from '../../blocking/types';
+import { useRichLook } from '../../helpers/quality';
 
 const SKIN = '#e2c4a6';
+const HAIR = '#2b2118';
 
 function Part({ at, size, color, opacity, r = 0 }: { at: [number, number, number]; size: [number, number, number]; color: string; opacity: number; r?: number }) {
+  const rich = useRichLook();
+  // Realistic look: rounded limbs and body (a capsule squashed to the part's size) instead of a box.
+  const [w, h, d] = size;
+  const rad = Math.min(w, d) / 2;
+  const longest = Math.max(w, h, d);
+  const upright = h >= w && h >= d;
   return (
     <mesh position={at} rotation-x={r} castShadow={opacity >= 1}>
-      <boxGeometry args={size} />
+      {rich && longest > rad * 2.4 ? (
+        upright ? (
+          <capsuleGeometry args={[rad, Math.max(0.01, h - rad * 2), 4, 12]} onUpdate={(g) => g.scale(1, 1, d / w || 1)} />
+        ) : (
+          <capsuleGeometry args={[Math.min(w, h) / 2, Math.max(0.01, d - Math.min(w, h)), 4, 12]} onUpdate={(g) => g.rotateX(Math.PI / 2)} />
+        )
+      ) : (
+        <boxGeometry args={size} />
+      )}
       <meshStandardMaterial color={color} roughness={0.8} transparent={opacity < 1} opacity={opacity} depthWrite={opacity >= 1} />
     </mesh>
   );
@@ -19,12 +35,29 @@ function shade(hex: string, k: number) {
 }
 
 export function Figure({ color, posture, opacity = 1 }: { color: string; posture: Posture; opacity?: number }) {
+  const rich = useRichLook();
   const legs = shade(color, 0.55);
   const head = (y: number, z = 0) => (
-    <mesh position={[0, y, z]} castShadow={opacity >= 1}>
-      <sphereGeometry args={[0.115, 12, 10]} />
-      <meshStandardMaterial color={SKIN} roughness={0.7} transparent={opacity < 1} opacity={opacity} depthWrite={opacity >= 1} />
-    </mesh>
+    <group position={[0, y, z]}>
+      <mesh castShadow={opacity >= 1} scale={rich ? [0.92, 1.08, 0.98] : 1}>
+        <sphereGeometry args={[0.115, rich ? 24 : 12, rich ? 18 : 10]} />
+        <meshStandardMaterial color={SKIN} roughness={0.7} transparent={opacity < 1} opacity={opacity} depthWrite={opacity >= 1} />
+      </mesh>
+      {rich && (
+        // Hair over the crown and back of the head.
+        <mesh position={[0, 0.02, -0.012]} scale={[0.97, 1.06, 1.02]} castShadow={opacity >= 1}>
+          <sphereGeometry args={[0.12, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.58]} />
+          <meshStandardMaterial color={HAIR} roughness={0.9} transparent={opacity < 1} opacity={opacity} depthWrite={opacity >= 1} />
+        </mesh>
+      )}
+      {rich && (
+        // Neck.
+        <mesh position={[0, -0.13, 0]} castShadow={opacity >= 1}>
+          <cylinderGeometry args={[0.045, 0.05, 0.1, 12]} />
+          <meshStandardMaterial color={SKIN} roughness={0.7} transparent={opacity < 1} opacity={opacity} depthWrite={opacity >= 1} />
+        </mesh>
+      )}
+    </group>
   );
   if (posture === 'sitting')
     return (

@@ -18,9 +18,10 @@ import { viewportBridge } from '../objects/ui';
 export function QualitySync() {
   const picked = useProjectStore((s) => s.lightQuality === 'presentation');
   const exporting = useExportState((s) => s.presentation);
+  const real = useRich((s) => s.look === 'real');
   useEffect(() => {
-    useRich.setState({ rich: picked || exporting });
-  }, [picked, exporting]);
+    useRich.setState({ rich: real || picked || exporting });
+  }, [real, picked, exporting]);
   return null;
 }
 

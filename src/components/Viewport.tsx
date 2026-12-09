@@ -46,6 +46,7 @@ import { useShell } from './shell';
 import { useSeatsShown } from '../helpers/seatsView';
 import { PerfWatch } from './PerfWatch';
 import { QualitySync, RichLook } from './RichLook';
+import '../helpers/grain';
 
 
 /** Builds a soft studio environment once, used only by reflective materials (metal, glass, mirror). */

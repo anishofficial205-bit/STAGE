@@ -6,6 +6,7 @@ import type { Params } from '../../types';
 import { num, str } from '../../helpers/params';
 import { trussGeometry } from '../../helpers/primitives';
 import { COLORS } from '../../helpers/materials';
+import { reflections } from '../materials';
 import { Icon } from '../common';
 import type { SetObjectType } from '../types';
 
@@ -14,7 +15,7 @@ const size = (p: Params) => Number(str(p, 'size'));
 export function TrussRun({ length, size: s, profile = 'square', y }: { length: number; size: number; profile?: 'square' | 'triangle'; y: number }) {
   return (
     <mesh geometry={trussGeometry(length, s, profile)} position={[-length / 2, y, 0]} rotation-y={Math.PI / 2} castShadow>
-      <meshStandardMaterial color={COLORS.truss} roughness={0.45} metalness={0.6} />
+      <meshStandardMaterial color={COLORS.truss} roughness={0.38} metalness={0.75} envMap={reflections.env} envMapIntensity={0.9} />
     </mesh>
   );
 }

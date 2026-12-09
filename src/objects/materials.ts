@@ -129,6 +129,53 @@ function draw(pattern: Exclude<Pattern, null>): HTMLCanvasElement {
 
 const bases = new Map<string, THREE.Texture>();
 const scaled = new Map<string, THREE.Texture>();
+const normalBases = new Map<string, THREE.Texture>();
+const normalScaled = new Map<string, THREE.Texture>();
+
+/** A normal map from the pattern's light and dark (dark = lower), so grain and weave catch the light. */
+function drawNormal(pattern: Exclude<Pattern, null>): HTMLCanvasElement {
+  const src = draw(pattern);
+  const g = src.getContext('2d')!;
+  const { data } = g.getImageData(0, 0, SIZE, SIZE);
+  const height = (x: number, y: number) => data[(((y + SIZE) % SIZE) * SIZE + ((x + SIZE) % SIZE)) * 4] / 255;
+  const strength = pattern === 'fabric' ? 3 : pattern === 'brushed' ? 1.5 : 2.2;
+  const out = document.createElement('canvas');
+  out.width = out.height = SIZE;
+  const o = out.getContext('2d')!;
+  const img = o.createImageData(SIZE, SIZE);
+  for (let y = 0; y < SIZE; y++)
+    for (let x = 0; x < SIZE; x++) {
+      const dx = (height(x + 1, y) - height(x - 1, y)) * strength;
+      const dy = (height(x, y + 1) - height(x, y - 1)) * strength;
+      const len = Math.hypot(dx, dy, 1);
+      const k = (y * SIZE + x) * 4;
+      img.data[k] = ((-dx / len) * 0.5 + 0.5) * 255;
+      img.data[k + 1] = ((dy / len) * 0.5 + 0.5) * 255;
+      img.data[k + 2] = ((1 / len) * 0.5 + 0.5) * 255;
+      img.data[k + 3] = 255;
+    }
+  o.putImageData(img, 0, 0);
+  return out;
+}
+
+/** The pattern's relief, repeating like `patternTexture`. */
+export function patternNormal(pattern: Exclude<Pattern, null>, w: number, h: number): THREE.Texture {
+  const key = `${pattern}:${w.toFixed(2)}:${h.toFixed(2)}`;
+  const hit = normalScaled.get(key);
+  if (hit) return hit;
+  let base = normalBases.get(pattern);
+  if (!base) {
+    base = new THREE.CanvasTexture(drawNormal(pattern));
+    base.wrapS = base.wrapT = THREE.RepeatWrapping;
+    base.anisotropy = 4;
+    normalBases.set(pattern, base);
+  }
+  const t = base.clone();
+  t.repeat.set(Math.max(0.1, w), Math.max(0.1, h));
+  t.needsUpdate = true;
+  normalScaled.set(key, t);
+  return t;
+}
 
 /** Pattern texture repeating once per metre over a face of size w × h (shared GPU image). */
 export function patternTexture(pattern: Exclude<Pattern, null>, w: number, h: number): THREE.Texture {
@@ -166,6 +213,8 @@ export function styleProps(style: FaceStyle | undefined, fallbackColor: string, 
     roughness: style.roughness,
     metalness: m.metalness,
     map: m.pattern ? patternTexture(m.pattern, size.w, size.h) : null,
+    normalMap: m.pattern ? patternNormal(m.pattern, size.w, size.h) : null,
+    normalScale: new THREE.Vector2(0.6, 0.6),
     envMap: m.reflective ? reflections.env : null,
     envMapIntensity: m.reflective ? 1 : 0,
     transparent: (m.opacity ?? 1) < 1,

@@ -6,7 +6,8 @@ import { useMemo } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Vec3 } from '../types';
-import { ROUGHNESS } from './materials';
+import { COLORS, ROUGHNESS } from './materials';
+import { boardsKey, boardsPatch } from './floors';
 import type { Pt } from './shapes';
 
 interface MatProps {
@@ -15,10 +16,15 @@ interface MatProps {
 }
 
 function Mat({ color, opacity = 1, side }: MatProps & { side?: THREE.Side }) {
+  // The stage's own floor is drawn as boards.
+  const boards = color === COLORS.stageFloor;
   return (
     <meshStandardMaterial
+      key={boards ? 'boards' : 'plain'}
+      onBeforeCompile={boards ? boardsPatch : undefined}
+      customProgramCacheKey={boards ? boardsKey : undefined}
       color={color}
-      roughness={ROUGHNESS}
+      roughness={boards ? 0.62 : ROUGHNESS}
       transparent={opacity < 1}
       opacity={opacity}
       depthWrite={opacity >= 1}

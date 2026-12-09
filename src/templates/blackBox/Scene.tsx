@@ -8,8 +8,9 @@ import type { Params } from '../../types';
 import { bool, str } from '../../helpers/params';
 import { DimensionLabel } from '../../helpers/DimensionLabel';
 import { Seating } from '../../helpers/Seating';
+import { boardsKey, boardsPatch } from '../../helpers/floors';
 import { Beam, Panel } from '../../helpers/primitives';
-import { COLORS, ROUGHNESS } from '../../helpers/materials';
+import { COLORS } from '../../helpers/materials';
 import { footprint, overlappingIds, roomOf, useBlackBoxUI, ROW_DEPTH, type BlackBoxData, type Block } from './blocks';
 import { blockActions } from './actions';
 import { useProjectStore } from '../../store/useProjectStore';
@@ -69,7 +70,7 @@ export function PlatformView({ block, selected, overlap }: { block: Extract<Bloc
     <group position={[block.x, 0, block.z]} rotation-y={(block.rotation * Math.PI) / 180}>
       <mesh position-y={block.height / 2} castShadow receiveShadow {...handlers}>
         <boxGeometry args={[block.width, block.height, block.depth]} />
-        <meshStandardMaterial color={COLORS.stageFloor} roughness={ROUGHNESS} />
+        <meshStandardMaterial color={COLORS.stageFloor} roughness={0.62} onBeforeCompile={boardsPatch} customProgramCacheKey={boardsKey} />
         <Outline selected={selected} overlap={overlap} />
       </mesh>
     </group>
