@@ -9,6 +9,7 @@ import { useThree } from '@react-three/fiber';
 import { useProjectStore } from '../../store/useProjectStore';
 import { exporter, labelRegistry, useExportState, type CaptureOptions } from '../../export/state';
 import { formatLength } from '../../units';
+import { viewportBridge } from '../../objects/ui';
 
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 
@@ -72,6 +73,7 @@ export function Capturer() {
         if (ctrl && saved.target) ctrl.target.copy(saved.target);
         gl.setPixelRatio(saved.ratio);
         gl.setSize(saved.w, saved.h, false);
+        viewportBridge.finishReset?.();
         cam.aspect = saved.aspect;
         cam.updateProjectionMatrix();
         ctrl?.update();
@@ -92,7 +94,8 @@ export function Capturer() {
         cam.updateProjectionMatrix();
         cam.updateMatrixWorld();
         gl.shadowMap.needsUpdate = true;
-        gl.render(scene, cam);
+        if (viewportBridge.finish) viewportBridge.finish(o.width, o.height);
+        else gl.render(scene, cam);
         // Read the pixels before the browser presents the frame.
         if (!o.labels) return gl.domElement.toDataURL(o.type ?? 'image/png', 0.92);
         const out = document.createElement('canvas');
@@ -133,7 +136,8 @@ export function Capturer() {
               const a = start + t * Math.PI * 2;
               cam.position.set(target.x + Math.sin(a) * radius, cam.position.y, target.z + Math.cos(a) * radius);
               cam.lookAt(target);
-              gl.render(scene, cam);
+              if (viewportBridge.finish) viewportBridge.finish(w, h);
+              else gl.render(scene, cam);
               if (t < 1) requestAnimationFrame(tick);
               else rec.stop();
             };

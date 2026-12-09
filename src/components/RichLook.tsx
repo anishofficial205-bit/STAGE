@@ -1,0 +1,68 @@
+import { useEffect, useRef } from 'react';
+import { useThree } from '@react-three/fiber';
+import { EffectComposer, N8AO, Bloom, ToneMapping, SMAA } from '@react-three/postprocessing';
+import { ToneMappingMode, type EffectComposer as Composer } from 'postprocessing';
+import * as THREE from 'three';
+import { useRich, useRichLook } from '../helpers/quality';
+import { useProjectStore } from '../store/useProjectStore';
+import { useExportState } from '../export/state';
+import { viewportBridge } from '../objects/ui';
+
+/**
+ * Presentation quality's finish: soft shadowing where things meet (ambient
+ * occlusion), a glow round screens and lamps (bloom on anything brighter than
+ * white), filmic colour and smooth edges. Draft draws without it, so editing
+ * stays quick.
+ */
+/** Tells the templates whether Presentation quality is on. */
+export function QualitySync() {
+  const picked = useProjectStore((s) => s.lightQuality === 'presentation');
+  const exporting = useExportState((s) => s.presentation);
+  useEffect(() => {
+    useRich.setState({ rich: picked || exporting });
+  }, [picked, exporting]);
+  return null;
+}
+
+export function RichLook() {
+  const rich = useRichLook();
+  const gl = useThree((s) => s.gl);
+  const size = useThree((s) => s.size);
+  const composer = useRef<Composer>(null);
+
+  // The composer does the colour at the end, so the renderer hands it the raw light.
+  useEffect(() => {
+    if (!rich) return;
+    const before = gl.toneMapping;
+    gl.toneMapping = THREE.NoToneMapping;
+    return () => {
+      gl.toneMapping = before;
+    };
+  }, [rich, gl]);
+
+  // Pictures and videos are drawn through the same finish, at their own size.
+  useEffect(() => {
+    if (!rich) return;
+    viewportBridge.finish = (w, h) => {
+      const c = composer.current;
+      if (!c) return;
+      c.setSize(w, h, false);
+      c.render();
+    };
+    viewportBridge.finishReset = () => composer.current?.setSize(size.width, size.height, false);
+    return () => {
+      viewportBridge.finish = null;
+      viewportBridge.finishReset = null;
+    };
+  }, [rich, size.width, size.height]);
+
+  if (!rich) return null;
+  return (
+    <EffectComposer ref={composer} multisampling={0} frameBufferType={THREE.HalfFloatType}>
+      <N8AO aoRadius={1.4} distanceFalloff={0.6} intensity={2.2} quality="medium" halfRes />
+      <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.2} intensity={0.75} radius={0.7} />
+      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+      <SMAA />
+    </EffectComposer>
+  );
+}

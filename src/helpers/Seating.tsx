@@ -5,6 +5,8 @@ import type { Vec3 } from '../types';
 import { COLORS, ROUGHNESS } from './materials';
 import { offsetPolygon, type Pt } from './shapes';
 import { useSeatsShown } from './seatsView';
+import { useRichLook } from './quality';
+import { theatreChairGeometry, upholsteryMaterial } from './chairs';
 
 /**
  * Shared seating generator.
@@ -270,10 +272,13 @@ const riserGeometry = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
 
 const chairMaterial = new THREE.MeshStandardMaterial({ color: COLORS.seat, roughness: ROUGHNESS });
 const riserMaterial = new THREE.MeshStandardMaterial({ color: COLORS.riser, roughness: ROUGHNESS });
+/** Presentation quality: padded chairs in upholstery. */
+const richChairMaterial = upholsteryMaterial(COLORS.seat);
 
 /** Draws seat placements with two instanced meshes (chairs + risers): cheap even for thousands of seats. */
 export function SeatInstances({ seats }: { seats: SeatPlacement[] }) {
   const shown = useSeatsShown();
+  const rich = useRichLook();
   const chairs = useRef<THREE.InstancedMesh>(null);
   const risers = useRef<THREE.InstancedMesh>(null);
   const raised = useMemo(() => seats.filter((s) => s.y - s.floor > 0.005), [seats]);
@@ -303,13 +308,13 @@ export function SeatInstances({ seats }: { seats: SeatPlacement[] }) {
       risers.current.instanceMatrix.needsUpdate = true;
       risers.current.computeBoundingSphere();
     }
-  }, [seats, raised, shown]);
+  }, [seats, raised, shown, rich]);
 
   if (!shown) return null;
   return (
     <>
       {seats.length > 0 && (
-        <instancedMesh key={`c${seats.length}`} ref={chairs} args={[chairGeometry, chairMaterial, seats.length]} castShadow receiveShadow userData={{ noOcclude: true }} />
+        <instancedMesh key={`c${seats.length}${rich ? 'r' : ''}`} ref={chairs} args={[rich ? theatreChairGeometry : chairGeometry, rich ? richChairMaterial : chairMaterial, seats.length]} castShadow receiveShadow userData={{ noOcclude: true }} />
       )}
       {raised.length > 0 && (
         <instancedMesh key={`r${raised.length}`} ref={risers} args={[riserGeometry, riserMaterial, raised.length]} castShadow receiveShadow userData={{ noOcclude: true }} />

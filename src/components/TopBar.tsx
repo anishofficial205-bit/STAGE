@@ -5,6 +5,7 @@ import { resetTips, showTip } from './Tips';
 import { exportZip } from '../graphics/library';
 import { PrintCheckDialog } from './graphics/PrintCheck';
 import { ExportDialog } from './export/ExportDialog';
+import { PhotoRealDialog } from './export/PhotoRealDialog';
 import { ModelDialog } from './export/ModelDialog';
 import { SHORTCUTS_EVENT } from './ShortcutsSheet';
 import { useDismiss } from './useDismiss';
@@ -25,6 +26,7 @@ export function TopBar() {
   const [toast, setToast] = useState<string | null>(null);
   const [printCheck, setPrintCheck] = useState(false);
   const [render, setRender] = useState(false);
+  const [photo, setPhoto] = useState(false);
   const [sheets, setSheets] = useState(false);
   const [model, setModel] = useState(false);
   const [menu, setMenu] = useState<'view' | 'help' | 'file' | null>(null);
@@ -196,6 +198,9 @@ export function TopBar() {
               <button role="menuitem" onClick={() => { close(); setRender(true); }} title="Export images, all views, a presentation sheet or a turntable video">
                 Render images and video…
               </button>
+              <button role="menuitem" onClick={() => { close(); setPhoto(true); }} title="A photo-real picture of this view, with light traced the way it really travels">
+                Photo-real picture…
+              </button>
               <button role="menuitem" onClick={() => { close(); setModel(true); }} title="The stage, seating and set as a 3D model for SketchUp, Blender, Rhino or any program that reads OBJ">
                 3D model (SketchUp, Blender, Rhino)…
               </button>
@@ -218,6 +223,7 @@ export function TopBar() {
       {toast && <div className="toast">{toast}</div>}
       {printCheck && <PrintCheckDialog onClose={() => setPrintCheck(false)} />}
       {render && <ExportDialog onClose={() => setRender(false)} />}
+      {photo && <PhotoRealDialog onClose={() => setPhoto(false)} />}
       {model && <ModelDialog onClose={() => setModel(false)} />}
       {sheets && <PdfPreview title="Blocking sheets" make={() => blockingPdf()} fileName={exportName('blocking.pdf')} onClose={() => setSheets(false)} />}
     </header>

@@ -5,6 +5,8 @@
  */
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { useRichLook } from '../../helpers/quality';
 import { seeded } from './scenery';
 import { useSeatsShown } from '../../helpers/seatsView';
 
@@ -96,12 +98,18 @@ function selfLit<T extends THREE.MeshStandardMaterial>(m: T) {
   m.emissive.set('#ffffff');
   m.emissiveIntensity = 0;
   m.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance *= vColor.rgb;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#if defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )\n  totalEmissiveRadiance *= vColor.rgb;\n#endif');
   };
   return m;
 }
 
 const seatGeometry = new THREE.BoxGeometry(0.42, 0.62, 0.34).translate(0, 0.31, 0);
+/** Presentation quality: a seated person (shoulders and head) instead of a box. */
+const personGeometry = (() => {
+  const body = new THREE.CapsuleGeometry(0.17, 0.32, 3, 8).scale(1.15, 1, 0.8).translate(0, 0.36, 0.02);
+  const head = new THREE.SphereGeometry(0.1, 10, 8).translate(0, 0.76, 0);
+  return mergeGeometries([body.toNonIndexed(), head.toNonIndexed()])!;
+})();
 const crowdMaterial = selfLit(new THREE.MeshStandardMaterial({ roughness: 0.9 }));
 const lightGeometry = new THREE.SphereGeometry(0.06, 4, 3);
 const lightMaterial = new THREE.MeshBasicMaterial({ color: '#fff6dc', toneMapped: false });
@@ -120,9 +128,9 @@ function Instances({ geometry, material, matrices, colors }: { geometry: THREE.B
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     mesh.computeBoundingSphere();
-  }, [matrices, colors]);
+  }, [matrices, colors, geometry]);
   if (!matrices.length) return null;
-  return <instancedMesh key={matrices.length} ref={ref} args={[geometry, material, matrices.length]} userData={{ noOcclude: true }} />;
+  return <instancedMesh key={`${matrices.length}${geometry.uuid}`} ref={ref} args={[geometry, material, matrices.length]} userData={{ noOcclude: true }} />;
 }
 
 /**
@@ -130,6 +138,7 @@ function Instances({ geometry, material, matrices, colors }: { geometry: THREE.B
  * passes through the field's corners, so the whole field sits inside it.
  */
 export function Stadium({ width, length, cz, night }: { width: number; length: number; cz: number; night: boolean }) {
+  const rich = useRichLook();
   const shown = useSeatsShown();
   const a = (width / 2) * Math.SQRT2 + 2;
   const b = (length / 2) * Math.SQRT2 + 2;
@@ -187,7 +196,7 @@ export function Stadium({ width, length, cz, night }: { width: number; length: n
       <mesh geometry={bowl} material={bowlMat} receiveShadow userData={{ noOcclude: true }} />
       <mesh geometry={roof} material={bowlMat} userData={{ noOcclude: true }} />
       {night && <mesh geometry={edge} material={glowMat} />}
-      <Instances geometry={seatGeometry} material={crowdMaterial} matrices={crowd.seats} colors={crowd.colors} />
+      <Instances geometry={rich ? personGeometry : seatGeometry} material={crowdMaterial} matrices={crowd.seats} colors={crowd.colors} />
       {night && <Instances geometry={lightGeometry} material={lightMaterial} matrices={crowd.lights} />}
     </group>
   );

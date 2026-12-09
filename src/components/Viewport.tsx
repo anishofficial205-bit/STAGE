@@ -45,6 +45,7 @@ import { LightClickPlacer } from './lights/LightClickPlacer';
 import { useShell } from './shell';
 import { useSeatsShown } from '../helpers/seatsView';
 import { PerfWatch } from './PerfWatch';
+import { QualitySync, RichLook } from './RichLook';
 
 
 /** Builds a soft studio environment once, used only by reflective materials (metal, glass, mirror). */
@@ -256,6 +257,8 @@ export function Viewport() {
       <CameraRig />
       <PerfWatch />
       <ViewportSync />
+      <QualitySync />
+      <RichLook />
     </Canvas>
     </div>
   );

@@ -41,7 +41,13 @@ export const useObjectUI = create<{
 }));
 
 /** The main viewport's three.js state, so DOM code (drag-and-drop from the library) can raycast into the scene. */
-export const viewportBridge: { three: RootState | null } = { three: null };
+/**
+ * The live viewport. `finish`, when set, draws a frame through Presentation
+ * quality's finish (soft shadowing, glow, filmic colour) at the given size, so
+ * pictures and videos match what's on screen; `finishReset` puts it back to
+ * the viewport's size afterwards.
+ */
+export const viewportBridge: { three: RootState | null; finish: ((width: number, height: number) => void) | null; finishReset: (() => void) | null } = { three: null, finish: null, finishReset: null };
 
 /** dataTransfer type used when dragging a library tile into the viewport. */
 export const OBJECT_DRAG_TYPE = 'application/x-stage-object';
