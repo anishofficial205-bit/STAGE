@@ -11,7 +11,7 @@ import { SURFACE } from '../objects/ui';
 import { assignGraphic } from '../graphics/library';
 import { lightActions } from '../lighting/actions';
 import { PRESET_LOOKS, fadeTo, lookActions } from '../lighting/looks';
-import type { FixtureType, Fixture, Vec3 } from '../lighting/types';
+import { emptyLighting, type FixtureType, type Fixture, type Vec3 } from '../lighting/types';
 import { blockingActions } from '../blocking/actions';
 import type { Pt, Speed } from '../blocking/types';
 import { useBlockingUI } from '../blocking/ui';
@@ -39,7 +39,8 @@ export interface ShowcaseScene {
 
 const state = () => useProjectStore.getState();
 const objects = () => state().objectsByTemplate[state().templateId] ?? [];
-const lighting = () => state().lightingByTemplate[state().templateId]!;
+// A new project has no lights yet: read that as an empty rig.
+const lighting = () => state().lightingByTemplate[state().templateId] ?? emptyLighting();
 
 /** Add a piece at world (x, z), turned `rot` degrees and raised `elev`. Returns its id. */
 function put(type: string, x: number, z: number, params: Params = {}, name?: string, rot = 0, elev?: number) {
