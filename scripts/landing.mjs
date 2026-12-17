@@ -13,7 +13,8 @@ const page = fs.readFileSync(path.join(src, 'manch.html'), 'utf8')
   .replaceAll('url(img/', 'url(/landing/');
 
 // Old links to the app's front page (/?show=...) still open the app.
-const head = `<script>window.MANCH_APP = '/app/'; if (/[?&]show=/.test(location.search)) location.replace('/app/' + location.search);</script>`;
+// Vercel Analytics counts landing page views (the script is served by Vercel at /_vercel/insights/).
+const head = `<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script><script defer src="/_vercel/insights/script.js"></script><script>window.MANCH_APP = '/app/'; if (/[?&]show=/.test(location.search)) location.replace('/app/' + location.search);</script>`;
 
 fs.rmSync(imgs, { recursive: true, force: true });
 fs.rmSync(path.join(pub, 'welcome'), { recursive: true, force: true });
