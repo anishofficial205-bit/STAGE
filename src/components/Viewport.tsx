@@ -45,6 +45,8 @@ import { LightClickPlacer } from './lights/LightClickPlacer';
 import { useShell } from './shell';
 import { useSeatsShown } from '../helpers/seatsView';
 import { PerfWatch } from './PerfWatch';
+import { useRecovery } from './recovery';
+import { useRich } from '../helpers/quality';
 import { QualitySync, RichLook } from './RichLook';
 import '../helpers/grain';
 
@@ -79,6 +81,40 @@ function DepthRange() {
       cam.updateProjectionMatrix();
     }
   });
+  return null;
+}
+
+/**
+ * The graphics card can drop the 3D view (too much at once, sleep, a driver
+ * reset), which leaves an empty picture. Rebuild the view where you were
+ * looking, a little less sharp; if it happens again, in the fast look as well.
+ */
+function ContextGuard() {
+  const gl = useThree((s) => s.gl);
+  const get = useThree((s) => s.get);
+  useEffect(() => {
+    const el = gl.domElement;
+    let timer = 0;
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      const { camera, controls } = get();
+      const p = camera.position.toArray();
+      const t = (controls as unknown as { target?: THREE.Vector3 } | null)?.target?.toArray() ?? [0, 1, 0];
+      timer = window.setTimeout(() => {
+        // Reflections were made on the lost view: make them again on the new one.
+        reflections.env = null;
+        useReflectionsReady.setState({ ready: false });
+        if (useRecovery.getState().round > 0) useRich.setState({ look: 'fast' });
+        useRecovery.setState((s) => ({ round: s.round + 1, light: true }));
+        window.setTimeout(() => useProjectStore.getState().requestView({ id: 'recovered', label: 'Recovered', position: p, target: t as [number, number, number] }, true), 300);
+      }, 400);
+    };
+    el.addEventListener('webglcontextlost', onLost);
+    return () => {
+      window.clearTimeout(timer);
+      el.removeEventListener('webglcontextlost', onLost);
+    };
+  }, [gl, get]);
   return null;
 }
 
@@ -117,19 +153,23 @@ export function Viewport() {
   const presentation = useExportState((s) => s.presentation);
   const sharp = useProjectStore((s) => s.lightQuality === 'presentation') || presentation;
   const seatsShown = useSeatsShown();
+  const { round, light } = useRecovery();
   const template = getTemplate(templateId)!;
 
   const rightDown = useRef<[number, number] | null>(null);
   const leftDown = useRef<[number, number] | null>(null);
 
-  // Re-frame (animated) whenever the template changes. First load is framed by ViewportSync.
-  const lastTemplate = useRef(templateId);
+  // Re-frame (animated) whenever the stage type changes or another project opens, so a template
+  // never opens on wherever you were last looking. First load is framed by ViewportSync.
+  const projectId = useProjectStore((s) => s.projectId);
+  const framedFor = `${projectId}/${templateId}`;
+  const lastFramed = useRef(framedFor);
   useEffect(() => {
-    if (lastTemplate.current === templateId) return;
-    lastTemplate.current = templateId;
+    if (lastFramed.current === framedFor) return;
+    lastFramed.current = framedFor;
     const s = useProjectStore.getState();
     requestView(resetView(template.bounds(s.paramsByTemplate[templateId], s.dataByTemplate[templateId]), s.viewportAspect));
-  }, [templateId, template, requestView]);
+  }, [framedFor, templateId, template, requestView]);
 
   // Dropping a tile from the object library places that object where it lands on the floor;
   // dropping an image file or a library graphic onto a face puts it on that face.
@@ -217,6 +257,7 @@ export function Viewport() {
       <EmptyHint />
       <SeatPanel />
     <Canvas
+      key={round}
       events={(store) => ({ ...defaultEvents(store), filter: (hits) => handlesFirst(hits) })}
       onPointerMissed={() => {
         useProjectStore.getState().select([]);
@@ -226,20 +267,30 @@ export function Viewport() {
       }}
       shadows
       // Draft stays at 1.5× pixel density at most, which roughly halves the work on a Retina screen; Presentation and exports go sharp.
-      dpr={[1, sharp ? 2 : 1.5]}
+      dpr={light && !presentation ? 1 : [1, sharp ? 2 : 1.5]}
       camera={{ fov: CAMERA_FOV, near: 0.1, far: 3000, position: [15, 12, 25] }}
       gl={{ antialias: true }}
+      // Checking every shader as it is built stalls the page; only worth it while developing.
+      onCreated={({ gl }) => {
+        gl.debug.checkShaderErrors = import.meta.env.DEV;
+      }}
     >
       <DepthRange />
       <StageScene template={template} params={params} data={data} />
       <OtherLayer layer="venue">
-        <VenueLayer />
+        <SceneBoundary resetKey={framedFor}>
+          <VenueLayer />
+        </SceneBoundary>
       </OtherLayer>
       <OtherLayer layer="blocking">
-        <BlockingLayer />
+        <SceneBoundary resetKey={framedFor}>
+          <BlockingLayer />
+        </SceneBoundary>
       </OtherLayer>
       <OtherLayer layer="lights">
-        <LightsLayer />
+        <SceneBoundary resetKey={framedFor}>
+          <LightsLayer />
+        </SceneBoundary>
       </OtherLayer>
       <OtherLayer layer="set">
         <SceneBoundary resetKey={objects}>
@@ -259,7 +310,10 @@ export function Viewport() {
       <PerfWatch />
       <ViewportSync />
       <QualitySync />
-      <RichLook />
+      <ContextGuard />
+      <SceneBoundary resetKey={round}>
+        <RichLook />
+      </SceneBoundary>
     </Canvas>
     </div>
   );

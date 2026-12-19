@@ -65,11 +65,27 @@ const FRAGMENT_BUMP = /* glsl */ `
     vec3 r2 = cross( normal, sx );
     float det = dot( sx, r1 ) * faceDirection;
     vec3 grad = sign( det ) * ( dFdx( h ) * r1 + dFdy( h ) * r2 );
-    vec3 bumped = normalize( abs( det ) * normal - grad );
+    vec3 bumped = abs( det ) * normal - grad;
+    float bumpedLen = length( bumped );
     // Leave it out where the surface is tiny on screen, where it would only shimmer.
     float fade = clamp( 1.0 - length( fwidth( vGrainPos ) ) * 18.0, 0.0, 1.0 );
-    normal = normalize( mix( normal, bumped, fade ) );
+    // Edge-on surfaces have no slope to work with: dividing by that zero makes an invalid
+    // pixel, and the glow would smear a single one of those over the whole picture.
+    if ( fade > 0.0 && bumpedLen > 1e-12 ) {
+      vec3 mixed = mix( normal, bumped / bumpedLen, fade );
+      float mixedLen = length( mixed );
+      if ( mixedLen > 1e-4 ) normal = mixed / mixedLen;
+    }
   }
+`;
+
+/**
+ * Last stop for every lit surface: an invalid or absurdly bright pixel becomes a
+ * plain one, so nothing upstream can ever blank the picture through the glow.
+ */
+const FRAGMENT_SAFE = /* glsl */ `
+  if ( any( isnan( gl_FragColor ) ) || any( isinf( gl_FragColor ) ) ) gl_FragColor = vec4( 0.0, 0.0, 0.0, 1.0 );
+  gl_FragColor.rgb = clamp( gl_FragColor.rgb, 0.0, 200.0 );
 `;
 
 let done = false;
@@ -84,7 +100,8 @@ export function installSurfaceGrain() {
   const frag = THREE.ShaderChunk.meshphysical_frag
     .replace('#include <common>', `#include <common>\n${NOISE}`)
     .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${FRAGMENT_TONE}`)
-    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${FRAGMENT_BUMP}`);
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${FRAGMENT_BUMP}`)
+    .replace('#include <opaque_fragment>', `#include <opaque_fragment>\n${FRAGMENT_SAFE}`);
   for (const lib of [THREE.ShaderLib.standard, THREE.ShaderLib.physical]) {
     lib.vertexShader = vert;
     lib.fragmentShader = frag;

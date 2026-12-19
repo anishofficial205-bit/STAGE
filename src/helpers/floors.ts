@@ -12,8 +12,8 @@ import './grain';
 
 const BOARDS = /* glsl */ `
   {
-    vec3 boardN = normalize( cross( dFdx( vGrainPos ), dFdy( vGrainPos ) ) );
-    if ( abs( boardN.y ) > 0.7 ) {
+    vec3 boardN = cross( dFdx( vGrainPos ), dFdy( vGrainPos ) );
+    if ( abs( boardN.y ) > 0.7 * length( boardN ) ) {
       float w = 0.14;
       float row = floor( vGrainPos.z / w );
       float shift = grainHash( vec3( row, 1.0, 3.0 ) ) * 3.0;

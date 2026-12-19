@@ -97,6 +97,7 @@ function ringGeometry(a: number, b: number, r0: number, r1: number) {
 function selfLit<T extends THREE.MeshStandardMaterial>(m: T) {
   m.emissive.set('#ffffff');
   m.emissiveIntensity = 0;
+  m.userData.selfLit = true; // the photo-real picture does this its own way
   m.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#if defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )\n  totalEmissiveRadiance *= vColor.rgb;\n#endif');
   };

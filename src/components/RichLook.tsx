@@ -29,6 +29,7 @@ export function RichLook() {
   const rich = useRichLook();
   const gl = useThree((s) => s.gl);
   const size = useThree((s) => s.size);
+  const dpr = useThree((s) => s.viewport.dpr);
   const composer = useRef<Composer>(null);
 
   // The composer does the colour at the end, so the renderer hands it the raw light.
@@ -57,7 +58,13 @@ export function RichLook() {
     };
   }, [rich, size.width, size.height]);
 
-  if (!rich) return null;
+  // Keep the finish at the view's own sharpness when that changes (it only follows the size by itself).
+  useEffect(() => {
+    if (rich && size.width > 0 && size.height > 0) composer.current?.setSize(size.width, size.height, false);
+  }, [rich, dpr, size.width, size.height]);
+
+  // Nothing to finish while the 3D view is hidden (Backstage's plan).
+  if (!rich || size.width < 1 || size.height < 1) return null;
   return (
     <EffectComposer ref={composer} multisampling={0} frameBufferType={THREE.HalfFloatType}>
       <N8AO aoRadius={1.4} distanceFalloff={0.6} intensity={2.2} quality="medium" halfRes />

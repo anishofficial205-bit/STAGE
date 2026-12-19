@@ -3,9 +3,11 @@ import type { Scene } from 'three';
 import type { PresetView, Vec3 } from '../types';
 
 /** While exporting, UI-only things (grid, handles, outlines, hover markers) are hidden. */
-export const useExportState = create<{ exporting: boolean; presentation: boolean; set: (s: Partial<{ exporting: boolean; presentation: boolean }>) => void }>((set) => ({
+export const useExportState = create<{ exporting: boolean; presentation: boolean; tracing: boolean; set: (s: Partial<{ exporting: boolean; presentation: boolean; tracing: boolean }>) => void }>((set) => ({
   exporting: false,
   presentation: false,
+  /** A photo-real picture is being made, so the 3D view behind it is expected to be slow. */
+  tracing: false,
   set: (s) => set(s),
 }));
 

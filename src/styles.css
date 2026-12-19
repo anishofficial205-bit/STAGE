@@ -2104,3 +2104,8 @@ input[type='range'], input[type='checkbox'], input[type='radio'], .field__slider
 .photoreal__exposure { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
 .photoreal__progress { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .photoreal__actions { margin-left: auto; display: flex; gap: 8px; }
+
+/* If the app fails to draw */
+.app-failed { position: fixed; inset: 0; display: grid; align-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; background: var(--bg); color: var(--text); }
+.app-failed h1 { margin: 0; font-size: 24px; }
+.app-failed p { margin: 0 0 8px; color: var(--muted); }

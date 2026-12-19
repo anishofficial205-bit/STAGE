@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Modal } from '../Modal';
 import { viewportBridge } from '../../objects/ui';
 import { startPhotoRender, type PhotoRender } from '../../export/photoreal';
+import { useExportState } from '../../export/state';
 import { exportName } from '../../export/exports';
 import { download } from '../../graphics/specSheet';
 
@@ -38,6 +39,7 @@ export function PhotoRealDialog({ onClose }: { onClose: () => void }) {
         target,
         onPass: (n) => setPasses(Math.floor(n)),
         onDone: () => setState('done'),
+        onFail: () => setState('failed'),
       });
       job.current.setExposure(exposure);
       setState('running');
@@ -52,6 +54,10 @@ export function PhotoRealDialog({ onClose }: { onClose: () => void }) {
   const save = () => canvas.current?.toBlob((b) => b && download(b, exportName('photo.png')), 'image/png');
   const pct = Math.min(100, Math.round((passes / target) * 100));
   const busy = state === 'preparing' || state === 'running';
+  useEffect(() => {
+    useExportState.getState().set({ tracing: busy });
+    return () => useExportState.getState().set({ tracing: false });
+  }, [busy]);
 
   return (
     <Modal title="Photo-real picture" wide onClose={onClose}>

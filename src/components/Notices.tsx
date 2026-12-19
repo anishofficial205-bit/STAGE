@@ -7,6 +7,7 @@
  * A web page can't see other tabs, so these go by what the app can measure.
  * Each shows at most once per session and can be turned off for good.
  */
+import { useRich } from '../helpers/quality';
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { useProjectStore } from '../store/useProjectStore';
@@ -70,6 +71,7 @@ const ON = 'M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.4a5 5 0 0 1 7
 export function Notices() {
   const current = useNotices((s) => s.current);
   const quality = useProjectStore((s) => s.lightQuality);
+  const look = useRich((s) => s.look);
   const seats = useSeatsView((s) => s.show);
   const { dismiss, show } = useNotices.getState();
 
@@ -113,6 +115,17 @@ export function Notices() {
         <span className="notice__text">
           <b>Things are running slowly.</b> Closing other tabs or apps can help, or make the view lighter:
         </span>
+        {look === 'real' && (
+          <button
+            className="notice__btn"
+            onClick={() => {
+              useRich.getState().setLook('fast');
+              dismiss();
+            }}
+          >
+            Fast look
+          </button>
+        )}
         {quality === 'presentation' && (
           <button className="notice__btn" onClick={() => useProjectStore.getState().setLightQuality('draft')}>
             Draft quality
