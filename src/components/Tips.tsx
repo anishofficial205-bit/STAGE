@@ -56,9 +56,14 @@ export const useTips = create<{ tip: { id: TipId; anchor: Anchor } | null; dismi
 /** Tips about what you're doing in a mode; they're stale once you've moved on to another mode. */
 const MODE_TIPS: Partial<Record<TipId, string>> = { stage: 'set', object: 'set', graphic: 'set', light: 'lights', path: 'blocking' };
 
+/** Tips that belong to the home page or the new-project window; all others are about the editor behind them. */
+const inEditor = (id: TipId) => id !== 'new-project' && id !== 'presets';
+const editorCovered = () => useShell.getState().home || useShell.getState().newProject;
+
 /** Show a tip the first time (does nothing once it has been seen, or while another is showing). */
 export function showTip(id: TipId, anchor: Anchor) {
   if (seen(id) || useTips.getState().tip) return;
+  if (inEditor(id) && editorCovered()) return;
   const m = MODE_TIPS[id];
   if (m && useProjectStore.getState().mode !== m) return;
   useTips.setState({ tip: { id, anchor } });
@@ -120,6 +125,9 @@ function useTriggers() {
   useEffect(() => {
     const later = (f: () => void, ms: number) => window.setTimeout(f, ms);
     const onShell = (s: ReturnType<typeof useShell.getState>, p?: ReturnType<typeof useShell.getState>) => {
+      // Leaving the editor takes its tip away, unread: it can come back next time.
+      const showing = useTips.getState().tip;
+      if (showing && inEditor(showing.id) && editorCovered()) useTips.setState({ tip: null });
       if (s.home && !s.newProject && (!p || !p.home || p.newProject)) later(() => document.querySelector('.hm-new') && showTip('new-project', { selector: '.hm-new' }), 900);
       if (s.newProject && !s.changingStage && (!p || !p.newProject)) {
         if (useTips.getState().tip?.id === 'new-project') useTips.getState().dismiss();
