@@ -1,12 +1,35 @@
 import { useEffect, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
 import { EffectComposer, N8AO, Bloom, ToneMapping, SMAA } from '@react-three/postprocessing';
-import { ToneMappingMode, type EffectComposer as Composer } from 'postprocessing';
+import { ToneMappingMode, type BloomEffect, type EffectComposer as Composer } from 'postprocessing';
 import * as THREE from 'three';
 import { useRich, useRichLook } from '../helpers/quality';
 import { useProjectStore } from '../store/useProjectStore';
 import { useExportState } from '../export/state';
 import { viewportBridge } from '../objects/ui';
+
+/**
+ * The glow blurs the whole picture, so one invalid pixel from anywhere (a beam, a
+ * graphic, a surface edge-on) would blank all of it. Leave such pixels out of the
+ * glow, and cap the brightest. The bits are checked directly because graphics
+ * drivers are allowed to assume invalid numbers never happen and skip isnan().
+ */
+const READ_PIXEL = 'vec4 texel=texture2D(inputBuffer,vUv);';
+// The library types this ref as the class, but hands over the effect itself.
+function guardGlow(ref: unknown) {
+  const m = (ref as BloomEffect | null)?.luminanceMaterial;
+  if (!m || m.userData.guarded) return;
+  if (!m.fragmentShader.includes(READ_PIXEL)) console.error('The glow guard no longer fits the glow shader.');
+  m.fragmentShader = m.fragmentShader.replace(
+    READ_PIXEL,
+    `${READ_PIXEL}
+    uvec4 bits = floatBitsToUint( texel ) & 0x7f800000u;
+    if ( any( equal( bits, uvec4( 0x7f800000u ) ) ) ) texel = vec4( 0.0 );
+    texel = clamp( texel, 0.0, 200.0 );`,
+  );
+  m.userData.guarded = true;
+  m.needsUpdate = true;
+}
 
 /**
  * Presentation quality's finish: soft shadowing where things meet (ambient
@@ -68,7 +91,7 @@ export function RichLook() {
   return (
     <EffectComposer ref={composer} multisampling={0} frameBufferType={THREE.HalfFloatType}>
       <N8AO aoRadius={1.4} distanceFalloff={0.6} intensity={2.2} quality="medium" halfRes />
-      <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.2} intensity={0.75} radius={0.7} />
+      <Bloom ref={guardGlow} mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.2} intensity={0.75} radius={0.7} />
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       <SMAA />
     </EffectComposer>

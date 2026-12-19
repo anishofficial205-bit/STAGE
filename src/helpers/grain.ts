@@ -84,7 +84,7 @@ const FRAGMENT_BUMP = /* glsl */ `
  * plain one, so nothing upstream can ever blank the picture through the glow.
  */
 const FRAGMENT_SAFE = /* glsl */ `
-  if ( any( isnan( gl_FragColor ) ) || any( isinf( gl_FragColor ) ) ) gl_FragColor = vec4( 0.0, 0.0, 0.0, 1.0 );
+  if ( any( equal( floatBitsToUint( gl_FragColor ) & 0x7f800000u, uvec4( 0x7f800000u ) ) ) ) gl_FragColor = vec4( 0.0, 0.0, 0.0, 1.0 );
   gl_FragColor.rgb = clamp( gl_FragColor.rgb, 0.0, 200.0 );
 `;
 
